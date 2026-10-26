@@ -126,7 +126,7 @@ zellij 0.42+ 的 tab-bar 插件在 `simplified_ui`（ASCII 分隔符）模式下
 主仓库初始提交已于 `main` 分支。保留到远程仓库：
 
 ```bash
-git remote add origin git@github.com:<你的用户名>/linux-dot-config.git
+git remote add origin git@github.com:vioulo/linux-dot-config.git
 git push -u origin main
 ```
 
