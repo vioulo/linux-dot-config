@@ -1,0 +1,200 @@
+// ================= 1. 界面与交互设置 =================
+default_layout "byobu"      // 默认加载底层布局 layouts/byobu.kdl（全屏工作区 + 底部一行 tab 栏）
+pane_frames false           // 去掉分屏窗格四周的粗边框
+simplified_ui true          // 开启平直色块风格（去掉花哨的箭头，贴近 Byobu）
+mouse_mode true             // 开启鼠标支持（独立滚轮翻页、点击切换Tab、拖拽选中复制）
+scroll_buffer_size 50000    // 每个窗格独立保存 50000 行历史记录
+copy_on_select true         // 鼠标左键选中文字松手后自动复制到系统剪贴板
+
+// ================= 2. 快捷键设置 (Byobu 风格) =================
+// clear-defaults=true 会清空默认复杂的按键，避免冲突，只保留下方定义的实用键
+keybinds clear-defaults=true {
+
+    // 在日常模式（非锁定状态）下直接生效的快捷键
+    shared_except "locked" {
+        // --- 标签页 (Tab) 操作 ---
+        bind "F2" { NewTab; SwitchToMode "Normal"; }
+        bind "F3" "Alt Left" { GoToPreviousTab; }
+        bind "F4" "Alt Right" { GoToNextTab; }
+        bind "F8" { SwitchToMode "RenameTab"; TabNameInput 0; }
+        bind "Alt 1" { GoToTab 1; }
+        bind "Alt 2" { GoToTab 2; }
+        bind "Alt 3" { GoToTab 3; }
+        bind "Alt 4" { GoToTab 4; }
+        bind "Alt 5" { GoToTab 5; }
+
+        // --- 分屏窗格 (Pane) 操作 ---
+        bind "Shift F2" { NewPane "Down"; }          // 上下分屏
+        bind "Ctrl F2" { NewPane "Right"; }          // 左右分屏
+        bind "Alt Up" { MoveFocus "Up"; }            // 焦点移至上方分屏
+        bind "Alt Down" { MoveFocus "Down"; }        // 焦点移至下方分屏
+        bind "Shift F11" "Alt z" { ToggleFocusFullscreen; } // 当前分屏最大化/还原
+        bind "Alt w" { ToggleFloatingPanes; }        // 呼出/隐藏临时浮动小窗
+        bind "Ctrl x" { CloseFocus; }                // 关闭当前分屏（也可直接输 exit）
+
+        // --- 历史记录与会话管理 ---
+        bind "F7" "Alt PageUp" { SwitchToMode "Scroll"; } // 进入键盘滚动/搜索模式
+        bind "F6" { Detach; }                        // 挂起会话到后台 (Detach)
+
+        // --- 防冲突锁定模式 ---
+        bind "Ctrl g" { SwitchToMode "Locked"; }     // 临时禁用以上所有快捷键
+    }
+
+    // --- F8 重命名标签时的按键 ---
+    renametab {
+        bind "Enter" { SwitchToMode "Normal"; }
+        bind "Esc" "Ctrl c" { UndoRenameTab; SwitchToMode "Normal"; }
+    }
+
+    // --- F7 历史滚动与搜索模式下的按键 ---
+    scroll {
+        bind "Esc" "q" "Enter" { SwitchToMode "Normal"; }
+        bind "PageUp" "Ctrl b" { PageScrollUp; }
+        bind "PageDown" "Ctrl f" { PageScrollDown; }
+        bind "Up" "k" { ScrollUp; }
+        bind "Down" "j" { ScrollDown; }
+        bind "s" "/" { SwitchToMode "EnterSearch"; SearchInput 0; } // 按 s 或 / 输入搜索词
+    }
+
+    // --- 输入搜索关键词时的按键 ---
+    entersearch {
+        bind "Enter" { SwitchToMode "Search"; }
+        bind "Esc" "Ctrl c" { ScrollToBottom; SwitchToMode "Normal"; }
+    }
+
+    // --- 搜索结果跳转时的按键 ---
+    search {
+        bind "Esc" "q" { ScrollToBottom; SwitchToMode "Normal"; }
+        bind "n" { Search "down"; }                  // 下一个匹配项
+        bind "p" "N" { Search "up"; }                // 上一个匹配项
+        bind "PageUp" { PageScrollUp; }
+        bind "PageDown" { PageScrollDown; }
+    }
+
+    // --- 锁定模式（按 Ctrl+g 解锁恢复） ---
+    locked {
+        bind "Ctrl g" { SwitchToMode "Normal"; }
+    }
+}
+
+// ================= 3. 高对比度选中样式与主题 =================
+theme "high_contrast_byobu"
+
+themes {
+    high_contrast_byobu {
+        // 【核心】鼠标拖拽选中文字时的样式：亮黄色背景 + 纯黑文字（极度醒目）
+        text_selected {
+            base 0 0 0            // 选中后的文字颜色（纯黑 RGB）
+            background 249 226 175 // 选中后的背景高亮色（亮暖黄 RGB，也可改为亮蓝 137 180 250）
+            emphasis_0 0 0 0
+            emphasis_1 0 0 0
+            emphasis_2 0 0 0
+            emphasis_3 0 0 0
+        }
+
+        // 【核心】底部当前激活的 Tab 标签样式：荧光绿背景 + 纯黑文字（还原 Byobu 醒目风格）
+        ribbon_selected {
+            base 0 0 0            // 当前 Tab 文字颜色（纯黑）
+            background 166 227 161 // 当前 Tab 背景颜色（醒目亮绿）
+            emphasis_0 0 0 0
+            emphasis_1 0 0 0
+            emphasis_2 0 0 0
+            emphasis_3 0 0 0
+        }
+
+        // 【核心】非激活 Tab 标签样式：统一暗色（此前"时白时灰"的根因：tab-bar 插件在
+        // simplified_ui/ASCII 分隔符模式下会按 tab 奇偶交替使用 ribbon_unselected 的
+        // background 与 emphasis_1 作背景，未定义本节时回落到内置深灰/近白默认值；
+        // emphasis_1 同时兼任鼠标悬停高亮色——把它设为与 background 相同即可全部统一）
+        ribbon_unselected {
+            base 205 214 244        // 非激活 Tab 文字颜色（与整体文字色保持一致）
+            background 49 50 68     // 非激活 Tab 背景（Catppuccin surface0 #313244，比栏底 #181825 略亮，边界清晰）
+            emphasis_0 243 139 168  // emphasis 色系与整体主题一致（红）
+            emphasis_1 49 50 68     // 交替位/悬停背景——与 background 相同 ⇒ 斑马纹消失，全部统一
+            emphasis_2 137 180 250  // （蓝）
+            emphasis_3 249 226 175  // （黄）
+        }
+
+        // 基础界面与列表选中项高亮
+        text_unselected {
+            base 205 214 244
+            background 24 24 37
+            emphasis_0 243 139 168
+            emphasis_1 166 227 161
+            emphasis_2 137 180 250
+            emphasis_3 249 226 175
+        }
+        table_title {
+            base 166 227 161
+            background 0
+            emphasis_0 243 139 168
+            emphasis_1 166 227 161
+            emphasis_2 137 180 250
+            emphasis_3 249 226 175
+        }
+        table_cell_selected {
+            base 0 0 0
+            background 137 180 250
+            emphasis_0 0 0 0
+            emphasis_1 0 0 0
+            emphasis_2 0 0 0
+            emphasis_3 0 0 0
+        }
+        table_cell_unselected {
+            base 205 214 244
+            background 24 24 37
+            emphasis_0 243 139 168
+            emphasis_1 166 227 161
+            emphasis_2 137 180 250
+            emphasis_3 249 226 175
+        }
+        list_selected {
+            base 0 0 0
+            background 137 180 250
+            emphasis_0 0 0 0
+            emphasis_1 0 0 0
+            emphasis_2 0 0 0
+            emphasis_3 0 0 0
+        }
+        list_unselected {
+            base 205 214 244
+            background 24 24 37
+            emphasis_0 243 139 168
+            emphasis_1 166 227 161
+            emphasis_2 137 180 250
+            emphasis_3 249 226 175
+        }
+        frame_selected {
+            base 166 227 161
+            background 0
+            emphasis_0 243 139 168
+            emphasis_1 166 227 161
+            emphasis_2 137 180 250
+            emphasis_3 249 226 175
+        }
+        frame_highlight {
+            base 249 226 175
+            background 0
+            emphasis_0 249 226 175
+            emphasis_1 249 226 175
+            emphasis_2 249 226 175
+            emphasis_3 249 226 175
+        }
+        exit_code_success {
+            base 166 227 161
+            background 0
+            emphasis_0 166 227 161
+            emphasis_1 166 227 161
+            emphasis_2 166 227 161
+            emphasis_3 166 227 161
+        }
+        exit_code_error {
+            base 243 139 168
+            background 0
+            emphasis_0 243 139 168
+            emphasis_1 243 139 168
+            emphasis_2 243 139 168
+            emphasis_3 243 139 168
+        }
+    }
+}

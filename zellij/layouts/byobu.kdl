@@ -1,0 +1,10 @@
+layout {
+    default_tab_template {
+        // 上方：主终端工作区（占满全屏）
+        children
+        // 最底部：仅保留 1 行原生标签栏
+        pane size=1 borderless=true {
+            plugin location="zellij:tab-bar"
+        }
+    }
+}
