@@ -30,7 +30,7 @@ keybinds clear-defaults=true {
         bind "Alt Down" { MoveFocus "Down"; }        // 焦点移至下方分屏
         bind "Shift F11" "Alt z" { ToggleFocusFullscreen; } // 当前分屏最大化/还原
         bind "Alt w" { ToggleFloatingPanes; }        // 呼出/隐藏临时浮动小窗
-        bind "Ctrl x" { CloseFocus; }                // 关闭当前分屏（也可直接输 exit）
+        bind "Ctrl q" { CloseFocus; }                // 关闭当前分屏（也可直接输 exit）
 
         // --- 历史记录与会话管理 ---
         bind "F7" "Alt PageUp" { SwitchToMode "Scroll"; } // 进入键盘滚动/搜索模式

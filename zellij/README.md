@@ -78,7 +78,7 @@ ln -s "$HOME/Documents/kk/linux-dot-config/zellij" "$HOME/.config/zellij"
 | Alt+↑ / Alt+↓ | 分屏间移动焦点 |
 | Shift+F11（或 Alt+z） | 当前分屏最大化/还原 |
 | Alt+w | 呼出/隐藏浮动小窗 |
-| Ctrl+x | 关闭当前分屏 |
+| Ctrl+q | 关闭当前分屏 |
 | F7（或 Alt+PgUp） | 进入翻页/搜索模式（j/k 翻行，`s` 或 `/` 输入搜索词，n/p 跳转） |
 | F6 | Detach 挂起会话 |
 | Ctrl+g | 锁定模式：禁用以上全部快捷键，再按解锁 |
